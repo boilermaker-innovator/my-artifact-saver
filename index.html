@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Artifact Saver</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        /* Login screen */
+        .login-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 60vh;
+        }
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        .login-box h1 {
+            margin-bottom: 10px;
+        }
+        .login-box p {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 14px 16px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .login-box input:focus {
+            outline: none;
+            border-color: #007aff;
+        }
+        .login-error {
+            color: #ff3b30;
+            font-size: 14px;
+            margin-bottom: 15px;
+            display: none;
+        }
+        
+        /* Main app */
+        .main-app {
+            display: none;
+        }
+        .search-box {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .search-box:focus {
+            outline: none;
+            border-color: #007aff;
+        }
+        .add-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .add-section h2 {
+            margin-top: 0;
+            color: #555;
+            font-size: 18px;
+        }
+        .add-section input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 10px;
+        }
+        .add-section textarea {
+            width: 100%;
+            height: 150px;
+            padding: 12px;
+            font-size: 13px;
+            font-family: monospace;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            resize: vertical;
+        }
+        .add-section input:focus,
+        .add-section textarea:focus {
+            outline: none;
+            border-color: #007aff;
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary {
+            background: #007aff;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0056b3;
+        }
+        .btn-danger {
+            background: #ff3b30;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-danger:hover {
+            background: #d63029;
+        }
+        .btn-copy {
+            background: #34c759;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-copy:hover {
+            background: #2aa147;
+        }
+        .btn-preview {
+            background: #5856d6;
+            color: white;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+        .btn-preview:hover {
+            background: #4240a8;
+        }
+        .artifacts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .artifact-card {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+        .artifact-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        .artifact-title {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+        .artifact-tags {
+            color: #007aff;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        .artifact-date {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        .artifact-preview {
+            background: #f8f8f8;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            color: #666;
+            max-height: 80px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .artifact-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 40px;
+        }
+        .count {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        .toggle-add {
+            margin-bottom: 15px;
+        }
+        .hidden {
+            display: none;
+        }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .header-row h1 {
+            margin: 0;
+        }
+        .btn-logout {
+            background: #8e8e93;
+            color: white;
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+        .btn-logout:hover {
+            background: #636366;
+        }
+        
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab {
+            padding: 10px 20px;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            color: #666;
+            transition: all 0.2s;
+        }
+        .tab:hover {
+            border-color: #007aff;
+            color: #007aff;
+        }
+        .tab.active {
+            background: #007aff;
+            border-color: #007aff;
+            color: white;
+        }
+        
+        /* History section */
+        .history-section {
+            display: none;
+        }
+        .history-item {
+            background: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .history-info {
+            flex: 1;
+        }
+        .history-title {
+            font-weight: 600;
+            color: #333;
+        }
+        .history-time {
+            font-size: 12px;
+            color: #999;
+        }
+        .history-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 1000px;
+            max-height: 90vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #999;
+            padding: 0;
+            line-height: 1;
+        }
+        .modal-close:hover {
+            color: #333;
+        }
+        .modal-body {
+            flex: 1;
+            overflow: auto;
+            padding: 0;
+        }
+        .modal-body iframe {
+            width: 100%;
+            height: 70vh;
+            border: none;
+        }
+        
+        /* Button row */
+        .button-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        /* View count badge */
+        .view-count {
+            background: #f0f0f0;
+            color: #666;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-box">
+            <h1>📦 Artifact Saver</h1>
+            <p>Enter the access code to continue</p>
+            <input type="password" id="codeInput" placeholder="Enter code..." onkeypress="if(event.key === 'Enter') checkCode()">
+            <div class="login-error" id="loginError">Incorrect code, try again</div>
+            <button class="btn btn-primary" onclick="checkCode()" style="width: 100%;">Enter</button>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div class="main-app" id="mainApp">
+        <div class="header-row">
+            <h1>📦 My Artifact Saver</h1>
+            <button class="btn btn-logout" onclick="logout()">Logout</button>
+        </div>
+        
+        <!-- Tabs -->
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('artifacts')">All Artifacts</div>
+            <div class="tab" onclick="switchTab('history')">Recently Viewed</div>
+        </div>
+        
+        <!-- Artifacts Tab -->
+        <div class="artifacts-section" id="artifactsSection">
+            <input type="text" class="search-box" id="searchInput" placeholder="Search artifacts by title or tags...">
+            
+            <div class="button-row">
+                <button class="btn btn-primary" onclick="toggleAddSection()">+ Add New Artifact</button>
+            </div>
+            
+            <div class="add-section hidden" id="addSection">
+                <h2>Save New Artifact</h2>
+                <input type="text" id="titleInput" placeholder="Title (e.g. YouTube iTabs Generator)">
+                <input type="text" id="tagsInput" placeholder="Tags (comma separated, e.g. itabs, youtube, generator)">
+                <textarea id="artifactCodeInput" placeholder="Paste your artifact code here..."></textarea>
+                <button class="btn btn-primary" onclick="saveArtifact()">Save Artifact</button>
+            </div>
+            
+            <div class="count" id="countDisplay"></div>
+            
+            <div class="artifacts-list" id="artifactsList"></div>
+        </div>
+        
+        <!-- History Tab -->
+        <div class="history-section" id="historySection">
+            <h2 style="color: #555; font-size: 18px; margin-bottom: 15px;">Recently Viewed</h2>
+            <div id="historyList"></div>
+        </div>
+    </div>
+    
+    <!-- Preview Modal -->
+    <div class="modal-overlay" id="previewModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Preview</h3>
+                <button class="modal-close" onclick="closePreview()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <iframe id="previewFrame" sandbox="allow-scripts allow-same-origin"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ACCESS_CODE = 'itabs2025';
+        
+        let artifacts = JSON.parse(localStorage.getItem('myArtifacts') || '[]');
+        let viewHistory = JSON.parse(localStorage.getItem('viewHistory') || '[]');
+        
+        // Check if already logged in
+        if (sessionStorage.getItem('loggedIn') === 'true') {
+            showApp();
+        }
+        
+        function checkCode() {
+            const input = document.getElementById('codeInput').value;
+            if (input === ACCESS_CODE) {
+                sessionStorage.setItem('loggedIn', 'true');
+                showApp();
+            } else {
+                document.getElementById('loginError').style.display = 'block';
+                document.getElementById('codeInput').value = '';
+            }
+        }
+        
+        function showApp() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            renderArtifacts();
+            renderHistory();
+        }
+        
+        function logout() {
+            sessionStorage.removeItem('loggedIn');
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('codeInput').value = '';
+            document.getElementById('loginError').style.display = 'none';
+        }
+        
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'artifacts') {
+                document.getElementById('artifactsSection').style.display = 'block';
+                document.getElementById('historySection').style.display = 'none';
+            } else {
+                document.getElementById('artifactsSection').style.display = 'none';
+                document.getElementById('historySection').style.display = 'block';
+                renderHistory();
+            }
+        }
+        
+        function toggleAddSection() {
+            document.getElementById('addSection').classList.toggle('hidden');
+        }
+        
+        function saveArtifact() {
+            const title = document.getElementById('titleInput').value.trim();
+            const tags = document.getElementById('tagsInput').value.trim();
+            const code = document.getElementById('artifactCodeInput').value.trim();
+            
+            if (!title || !code) {
+                alert('Please add a title and code');
+                return;
+            }
+            
+            const artifact = {
+                id: Date.now(),
+                title: title,
+                tags: tags,
+                code: code,
+                date: new Date().toLocaleDateString('en-AU'),
+                views: 0
+            };
+            
+            artifacts.unshift(artifact);
+            localStorage.setItem('myArtifacts', JSON.stringify(artifacts));
+            
+            document.getElementById('titleInput').value = '';
+            document.getElementById('tagsInput').value = '';
+            document.getElementById('artifactCodeInput').value = '';
+            document.getElementById('addSection').classList.add('hidden');
+            
+            renderArtifacts();
+        }
+        
+        function deleteArtifact(id) {
+            if (confirm('Delete this artifact?')) {
+                artifacts = artifacts.filter(a => a.id !== id);
+                localStorage.setItem('myArtifacts', JSON.stringify(artifacts));
+                renderArtifacts();
+            }
+        }
+        
+        function copyCode(id) {
+            const artifact = artifacts.find(a => a.id === id);
+            navigator.clipboard.writeText(artifact.code).then(() => {
+                alert('Code copied!');
+            });
+        }
+        
+        function previewArtifact(id) {
+            const artifact = artifacts.find(a => a.id === id);
+            if (!artifact) return;
+            
+            // Update view count
+            artifact.views = (artifact.views || 0) + 1;
+            localStorage.setItem('myArtifacts', JSON.stringify(artifacts));
+            
+            // Add to history
+            addToHistory(artifact);
+            
+            // Show preview
+            document.getElementById('modalTitle').textContent = artifact.title;
+            const frame = document.getElementById('previewFrame');
+            frame.srcdoc = artifact.code;
+            document.getElementById('previewModal').classList.add('active');
+            
+            renderArtifacts();
+        }
+        
+        function addToHistory(artifact) {
+            // Remove if already in history
+            viewHistory = viewHistory.filter(h => h.id !== artifact.id);
+            
+            // Add to front
+            viewHistory.unshift({
+                id: artifact.id,
+                title: artifact.title,
+                viewedAt: new Date().toISOString()
+            });
+            
+            // Keep only last 20
+            viewHistory = viewHistory.slice(0, 20);
+            
+            localStorage.setItem('viewHistory', JSON.stringify(viewHistory));
+        }
+        
+        function closePreview() {
+            document.getElementById('previewModal').classList.remove('active');
+            document.getElementById('previewFrame').srcdoc = '';
+        }
+        
+        // Close modal on overlay click
+        document.getElementById('previewModal').addEventListener('click', function(e) {
+            if (e.target === this) closePreview();
+        });
+        
+        // Close on escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closePreview();
+        });
+        
+        function renderArtifacts(filter = '') {
+            const list = document.getElementById('artifactsList');
+            const countDisplay = document.getElementById('countDisplay');
+            
+            let filtered = artifacts;
+            if (filter) {
+                const searchTerm = filter.toLowerCase();
+                filtered = artifacts.filter(a => 
+                    a.title.toLowerCase().includes(searchTerm) ||
+                    a.tags.toLowerCase().includes(searchTerm)
+                );
+            }
+            
+            countDisplay.textContent = `${filtered.length} artifact${filtered.length !== 1 ? 's' : ''} ${filter ? 'found' : 'saved'}`;
+            
+            if (filtered.length === 0) {
+                list.innerHTML = `<div class="empty-state">${filter ? 'No matches found' : 'No artifacts saved yet. Add your first one above!'}</div>`;
+                return;
+            }
+            
+            list.innerHTML = filtered.map(a => `
+                <div class="artifact-card">
+                    <div class="artifact-header">
+                        <div class="artifact-title">
+                            ${escapeHtml(a.title)}
+                            ${a.views ? `<span class="view-count">${a.views} view${a.views !== 1 ? 's' : ''}</span>` : ''}
+                        </div>
+                    </div>
+                    ${a.tags ? `<div class="artifact-tags">${escapeHtml(a.tags)}</div>` : ''}
+                    <div class="artifact-date">Saved: ${a.date}</div>
+                    <div class="artifact-preview">${escapeHtml(a.code.substring(0, 200))}${a.code.length > 200 ? '...' : ''}</div>
+                    <div class="artifact-actions">
+                        <button class="btn btn-preview" onclick="previewArtifact(${a.id})">👁 Preview</button>
+                        <button class="btn btn-copy" onclick="copyCode(${a.id})">Copy Code</button>
+                        <button class="btn btn-danger" onclick="deleteArtifact(${a.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderHistory() {
+            const list = document.getElementById('historyList');
+            
+            // Filter out history items whose artifacts no longer exist
+            const validHistory = viewHistory.filter(h => artifacts.find(a => a.id === h.id));
+            
+            if (validHistory.length === 0) {
+                list.innerHTML = `<div class="empty-state">No viewing history yet. Preview some artifacts!</div>`;
+                return;
+            }
+            
+            list.innerHTML = validHistory.map(h => {
+                const artifact = artifacts.find(a => a.id === h.id);
+                const viewedDate = new Date(h.viewedAt);
+                const timeAgo = getTimeAgo(viewedDate);
+                
+                return `
+                    <div class="history-item">
+                        <div class="history-info">
+                            <div class="history-title">${escapeHtml(h.title)}</div>
+                            <div class="history-time">Viewed ${timeAgo}</div>
+                        </div>
+                        <div class="history-actions">
+                            <button class="btn btn-preview" onclick="previewArtifact(${h.id})">👁 Preview</button>
+                            <button class="btn btn-copy" onclick="copyCode(${h.id})">Copy</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function getTimeAgo(date) {
+            const seconds = Math.floor((new Date() - date) / 1000);
+            
+            if (seconds < 60) return 'just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)} hour${Math.floor(seconds / 3600) > 1 ? 's' : ''} ago`;
+            if (seconds < 604800) return `${Math.floor(seconds / 86400)} day${Math.floor(seconds / 86400) > 1 ? 's' : ''} ago`;
+            return date.toLocaleDateString('en-AU');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            renderArtifacts(e.target.value);
+        });
+    </script>
+</body>
+</html>
